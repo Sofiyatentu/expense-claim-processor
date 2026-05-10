@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fyntwin — Expense Claim Processor</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c0f;
+        --surface: #111318;
+        --surface2: #181c24;
+        --border: #252a36;
+        --accent: #6ee7b7;
+        --accent2: #f59e0b;
+        --danger: #f87171;
+        --text: #e2e8f0;
+        --muted: #64748b;
+        --mono: "DM Mono", monospace;
+        --sans: "DM Sans", sans-serif;
+        --display: "Syne", sans-serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* HEADER */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .logo-mark {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-family: var(--display);
+        font-weight: 800;
+        font-size: 18px;
+        color: #0a0c0f;
+        flex-shrink: 0;
+      }
+      .brand {
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+      .version-tag {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+
+      /* LAYOUT */
+      .app-layout {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        flex: 1;
+        height: calc(100vh - 65px);
+        overflow: hidden;
+      }
+
+      /* SIDEBAR */
+      aside {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .sidebar-section {
+        padding: 20px;
+      }
+      .sidebar-section + .sidebar-section {
+        border-top: 1px solid var(--border);
+      }
+      .section-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+
+      /* FORM */
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-family: var(--sans);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.6;
+      }
+
+      .form-group {
+        margin-bottom: 14px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-family: var(--display);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        width: 100%;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0a0c0f;
+      }
+      .btn-primary:hover {
+        background: #4ade80;
+      }
+      .btn-primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn-confirm {
+        background: var(--accent);
+        color: #0a0c0f;
+      }
+      .btn-cancel {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+      .btn-cancel:hover {
+        background: rgba(248, 113, 113, 0.08);
+      }
+
+      /* HISTORY */
+      .history-list {
+        overflow-y: auto;
+        flex: 1;
+      }
+      .history-item {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .history-item:hover {
+        background: var(--surface2);
+      }
+      .hi-prompt {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .hi-meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .hi-emp {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+      .badge-completed {
+        background: rgba(110, 231, 183, 0.15);
+        color: var(--accent);
+      }
+      .badge-waiting {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--accent2);
+      }
+      .badge-cancelled {
+        background: rgba(100, 116, 139, 0.15);
+        color: var(--muted);
+      }
+      .badge-error {
+        background: rgba(248, 113, 113, 0.15);
+        color: var(--danger);
+      }
+
+      /* MAIN */
+      main {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding: 32px;
+        gap: 24px;
+      }
+
+      /* WELCOME */
+      .welcome {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        gap: 16px;
+        text-align: center;
+        opacity: 0.5;
+      }
+      .welcome-icon {
+        font-size: 48px;
+      }
+      .welcome h2 {
+        font-family: var(--display);
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .welcome p {
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 320px;
+        line-height: 1.6;
+      }
+
+      /* AGENT TRACE */
+      .agent-trace {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .agent-chip {
+        font-family: var(--mono);
+        font-size: 11px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 20px;
+        color: var(--accent);
+      }
+
+      /* CARD */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .card-header h3 {
+        font-family: var(--display);
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .card-body {
+        padding: 20px;
+      }
+
+      /* TABLE */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 12px 12px;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(37, 42, 54, 0.5);
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .amount {
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+      .status-ok {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .status-bad {
+        color: var(--danger);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .excess {
+        color: var(--danger);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      /* SUMMARY CARDS */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .stat-card {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .stat-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .stat-value {
+        font-family: var(--display);
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .stat-value.green {
+        color: var(--accent);
+      }
+      .stat-value.amber {
+        color: var(--accent2);
+      }
+
+      /* HITL CARD */
+      .hitl-card {
+        background: var(--surface);
+        border: 1px solid var(--accent2);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .hitl-header {
+        background: rgba(245, 158, 11, 0.08);
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .hitl-header h3 {
+        font-family: var(--display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--accent2);
+      }
+      .pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent2);
+        animation: pulse 1.5s ease-in-out infinite;
+        flex-shrink: 0;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.8);
+        }
+      }
+      .hitl-prompt {
+        font-size: 14px;
+        line-height: 1.6;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+      .hitl-actions {
+        padding: 16px 20px;
+        display: flex;
+        gap: 12px;
+      }
+      .hitl-actions .btn {
+        flex: 1;
+      }
+
+      /* SUCCESS */
+      .success-banner {
+        background: rgba(110, 231, 183, 0.08);
+        border: 1px solid rgba(110, 231, 183, 0.3);
+        border-radius: 10px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .success-icon {
+        font-size: 24px;
+      }
+      .success-text h4 {
+        font-family: var(--display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .success-text p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .doc-name {
+        font-family: var(--mono);
+        font-size: 13px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 6px;
+        color: var(--accent);
+        display: inline-block;
+        margin-top: 6px;
+      }
+
+      /* ERROR / CANCELLED */
+      .info-banner {
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .info-banner.error {
+        background: rgba(248, 113, 113, 0.08);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        color: var(--danger);
+      }
+      .info-banner.cancelled {
+        background: rgba(100, 116, 139, 0.08);
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        color: var(--muted);
+      }
+
+      /* LOADING */
+      .loading-overlay {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 48px;
+      }
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .emp-info {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+      .emp-field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .emp-field-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .emp-field-value {
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .example-prompt {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-style: dashed;
+      }
+      .example-prompt:hover {
+        color: var(--accent);
+      }
+
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo-mark">F</div>
+      <div class="brand">Fyntwin <span>ERP</span></div>
+      <div class="version-tag">Expense Claim Processor v1.0</div>
+    </header>
+
+    <div class="app-layout">
+      <!-- SIDEBAR -->
+      <aside>
+        <div class="sidebar-section">
+          <div class="section-label">New Submission</div>
+
+          <div class="form-group">
+            <label for="employeeId">Employee ID</label>
+            <input id="employeeId" type="text" placeholder="e.g. EMP-00001" />
+          </div>
+
+          <div class="form-group">
+            <label for="promptInput">Expense Description</label>
+            <textarea
+              id="promptInput"
+              placeholder="Describe your expenses in natural language…"
+            ></textarea>
+            <div class="example-prompt" onclick="fillExample()">
+              ↗ Fill example: Mumbai client visit
+            </div>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="submitBtn"
+            onclick="submitExpense()"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+            Process Expense
+          </button>
+        </div>
+
+        <div
+          class="sidebar-section"
+          style="
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+          "
+        >
+          <div class="section-label">Session History</div>
+          <div class="history-list" id="historyList">
+            <div style="padding: 12px; font-size: 12px; color: var(--muted)">
+              No sessions yet.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main id="mainContent">
+        <div class="welcome">
+          <div class="welcome-icon">🧾</div>
+          <h2>Expense Claim Processor</h2>
+          <p>
+            Submit expenses in natural language. The AI team parses, validates
+            against policy, and creates your ERPNext claim — with your approval.
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const API = "http://localhost:8000";
+
+      let currentSessionId = null;
+      let isLoading = false;
+
+      function fillExample() {
+        document.getElementById("promptInput").value =
+          "I'm submitting my expenses for last week's client visit to Mumbai: ₹4,200 for train tickets, ₹8,500 for hotel (2 nights), ₹1,100 for client dinner.";
+        document.getElementById("employeeId").value = "EMP-00001";
+      }
+
+      function setLoading(val) {
+        isLoading = val;
+        document.getElementById("submitBtn").disabled = val;
+        document.getElementById("submitBtn").textContent = val
+          ? "Processing…"
+          : "Process Expense";
+      }
+
+      async function submitExpense() {
+        if (isLoading) return;
+        const prompt = document.getElementById("promptInput").value.trim();
+        const employeeId = document.getElementById("employeeId").value.trim();
+        if (!prompt || !employeeId) {
+          showError("Please fill in both Employee ID and expense description.");
+          return;
+        }
+
+        setLoading(true);
+        showLoader("Parsing expenses and validating against policy…");
+
+        try {
+          const res = await fetch(`${API}/api/v1/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, employee_id: employeeId }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "API error");
+
+          currentSessionId = data.session_id;
+          renderResult(data);
+          loadHistory();
+        } catch (e) {
+          showError(e.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      async function confirmAction(confirmed) {
+        if (!currentSessionId) return;
+        showLoader(
+          confirmed ? "Creating Expense Claim in ERPNext…" : "Cancelling…",
+        );
+
+        try {
+          const res = await fetch(`${API}/api/v1/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: currentSessionId, confirmed }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "API error");
+          renderConfirmResult(data);
+          loadHistory();
+        } catch (e) {
+          showError(e.message);
+        }
+      }
+
+      function showLoader(msg) {
+        document.getElementById("mainContent").innerHTML = `
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <div class="loading-text">${msg}</div>
+    </div>`;
+      }
+
+      function showError(msg) {
+        document.getElementById("mainContent").innerHTML = `
+    <div class="info-banner error">⚠ ${msg}</div>`;
+      }
+
+      function renderResult(data) {
+        const main = document.getElementById("mainContent");
+        const status = data.status;
+        let html = "";
+
+        // Agent trace
+        if (data.agents_involved?.length) {
+          html += `<div>
+      <div class="section-label" style="margin-bottom:8px;">Agents Involved</div>
+      <div class="agent-trace">
+        ${data.agents_involved.map((a) => `<div class="agent-chip">◆ ${a}</div>`).join("")}
+      </div>
+    </div>`;
+        }
+
+        if (status === "awaiting_confirmation" && data.hitl_payload) {
+          html += renderHITL(data.hitl_payload, data.message);
+        } else if (status === "cancelled") {
+          html += `<div class="info-banner cancelled">
+      🚫 ${data.message || "All items exceed policy. No claim created."}
+    </div>`;
+        } else if (status === "error") {
+          html += `<div class="info-banner error">⚠ ${data.message}</div>`;
+        }
+
+        main.innerHTML = html;
+      }
+
+      function renderHITL(p, confirmMsg) {
+        const rows = p.items
+          .map((item) => {
+            const isOk = item.status === "Within Policy";
+            return `<tr>
+      <td>${item.description}</td>
+      <td>${item.category}</td>
+      <td class="amount">₹${fmt(item.amount)}</td>
+      <td class="amount" style="color:var(--muted)">₹${fmt(item.policy_limit)}</td>
+      <td class="${isOk ? "status-ok" : "status-bad"}">${item.status}</td>
+      <td class="excess">${item.excess_amount > 0 ? "₹" + fmt(item.excess_amount) : "—"}</td>
+    </tr>`;
+          })
+          .join("");
+
+        return `
+    <div class="card">
+      <div class="card-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <h3>Employee Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="emp-info">
+          <div class="emp-field">
+            <div class="emp-field-label">Employee</div>
+            <div class="emp-field-value">${p.employee_name}</div>
+          </div>
+          <div class="emp-field">
+            <div class="emp-field-label">Employee ID</div>
+            <div class="emp-field-value" style="font-family:var(--mono); font-size:13px;">${p.employee_id}</div>
+          </div>
+          <div class="emp-field">
+            <div class="emp-field-label">Cost Center</div>
+            <div class="emp-field-value">${p.cost_center || "—"}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <h3>Policy Validation — All Items</h3>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Claimed</th>
+              <th>Policy Limit</th>
+              <th>Status</th>
+              <th>Excess</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">✓ Claimable Amount</div>
+        <div class="stat-value green">₹${fmt(p.compliant_total)}</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;">${p.compliant_count} item${p.compliant_count !== 1 ? "s" : ""} within policy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">⚠ Flagged Amount</div>
+        <div class="stat-value amber">₹${fmt(p.flagged_total)}</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;">${p.flagged_count} item${p.flagged_count !== 1 ? "s" : ""} exceeds policy</div>
+      </div>
+    </div>
+
+    <div class="hitl-card">
+      <div class="hitl-header">
+        <div class="pulse"></div>
+        <h3>Awaiting Your Confirmation</h3>
+      </div>
+      <div class="hitl-prompt">${confirmMsg}</div>
+      <div class="hitl-actions">
+        <button class="btn btn-confirm" onclick="confirmAction(true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          Yes, Create Claim
+        </button>
+        <button class="btn btn-cancel" onclick="confirmAction(false)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          Cancel
+        </button>
+      </div>
+    </div>`;
+      }
+
+      function renderConfirmResult(data) {
+        const main = document.getElementById("mainContent");
+        if (data.status === "completed") {
+          main.innerHTML = `
+      <div class="success-banner">
+        <div class="success-icon">✅</div>
+        <div class="success-text">
+          <h4>Expense Claim Created</h4>
+          <p>${data.message}</p>
+          ${data.expense_claim_name ? `<div class="doc-name">${data.expense_claim_name}</div>` : ""}
+        </div>
+      </div>
+      ${
+        data.result
+          ? `
+      <div class="card">
+        <div class="card-header"><h3>Claim Summary</h3></div>
+        <div class="card-body">
+          <div class="emp-info">
+            <div class="emp-field">
+              <div class="emp-field-label">Document</div>
+              <div class="emp-field-value" style="font-family:var(--mono);">${data.result.document_name || "—"}</div>
+            </div>
+            <div class="emp-field">
+              <div class="emp-field-label">Employee</div>
+              <div class="emp-field-value">${data.result.employee_name || data.result.employee}</div>
+            </div>
+            <div class="emp-field">
+              <div class="emp-field-label">Total Claimed</div>
+              <div class="emp-field-value" style="color:var(--accent);">₹${fmt(data.result.total_claimed)}</div>
+            </div>
+            <div class="emp-field">
+              <div class="emp-field-label">Items</div>
+              <div class="emp-field-value">${data.result.items_count}</div>
+            </div>
+          </div>
+        </div>
+      </div>`
+          : ""
+      }`;
+        } else if (data.status === "cancelled") {
+          main.innerHTML = `<div class="info-banner cancelled">🚫 ${data.message}</div>`;
+        } else {
+          main.innerHTML = `<div class="info-banner error">⚠ ${data.message}</div>`;
+        }
+      }
+
+      async function loadHistory() {
+        try {
+          const res = await fetch(`${API}/api/v1/history`);
+          const data = await res.json();
+          const list = document.getElementById("historyList");
+          if (!data.sessions?.length) {
+            list.innerHTML =
+              '<div style="padding:12px; font-size:12px; color:var(--muted);">No sessions yet.</div>';
+            return;
+          }
+          list.innerHTML = data.sessions
+            .slice()
+            .reverse()
+            .map((s) => {
+              const badge =
+                {
+                  completed:
+                    '<span class="badge badge-completed">✓ done</span>',
+                  awaiting_confirmation:
+                    '<span class="badge badge-waiting">⏳ waiting</span>',
+                  cancelled:
+                    '<span class="badge badge-cancelled">✕ cancelled</span>',
+                  error: '<span class="badge badge-error">! error</span>',
+                }[s.status] || "";
+              return `<div class="history-item" onclick="loadSession('${s.session_id}')">
+        <div class="hi-prompt">${s.prompt}</div>
+        <div class="hi-meta">
+          <span class="hi-emp">${s.employee_id}</span>
+          ${badge}
+        </div>
+      </div>`;
+            })
+            .join("");
+        } catch (e) {
+          /* silent */
+        }
+      }
+
+      function fmt(n) {
+        return Number(n).toLocaleString("en-IN");
+      }
+
+      // Load history on start
+      loadHistory();
+    </script>
+  </body>
+</html>
