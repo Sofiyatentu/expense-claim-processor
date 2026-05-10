@@ -170,7 +170,7 @@ Simply open `frontend/index.html` in your browser (double-click or use Live Serv
 ### Step 6 — Test with the example
 
 1. Employee ID: `EMP-00001` (or your actual employee ID)
-2. Click **↗ Fill example: Mumbai client visit**
+2. Click ** Fill example: Mumbai client visit**
 3. Click **Process Expense**
 4. Review the HITL confirmation screen
 5. Click **Yes, Create Claim** to create the document in ERPNext
